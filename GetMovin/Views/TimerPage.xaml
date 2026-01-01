@@ -1,0 +1,118 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GetMovin.ViewModels"
+             x:Class="GetMovin.Views.TimerPage"
+             Title="Intervall edzés"
+             x:DataType="viewmodels:TimerViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20">
+        <!-- Kihívás neve -->
+        <Label Grid.Row="0"
+               Text="{Binding ChallengeName}"
+               FontSize="24"
+               FontAttributes="Bold"
+               HorizontalOptions="Center"
+               Margin="0,10,0,20"/>
+
+        <!-- Timer display -->
+        <VerticalStackLayout Grid.Row="1" 
+                            VerticalOptions="Center" 
+                            HorizontalOptions="Center"
+                            Spacing="20">
+
+            <!-- Fázis (Edzés/Pihenő) -->
+            <Frame BackgroundColor="{Binding IntervalTimer.IsWorkPhase, Converter={StaticResource WorkPhaseColorConverter}}"
+                   Padding="20,10"
+                   CornerRadius="20"
+                   HasShadow="True">
+                <Label FontSize="28"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalOptions="Center">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0}">
+                            <Binding Path="IntervalTimer.PhaseText"/>
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </Frame>
+
+            <!-- Idő -->
+            <Label FontSize="72"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{Binding IntervalTimer.IsWorkPhase, Converter={StaticResource WorkPhaseColorConverter}}">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0:00}:{1:00}">
+                        <Binding Path="IntervalTimer.SecondsRemaining" Converter="{StaticResource SecondsToMinutesConverter}"/>
+                        <Binding Path="IntervalTimer.SecondsRemaining" Converter="{StaticResource SecondsToSecondsConverter}"/>
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+
+            <!-- Kör info -->
+            <Label FontSize="20"
+                   HorizontalOptions="Center"
+                   TextColor="Gray">
+                <Label.Text>
+                    <MultiBinding StringFormat="Kör: {0}/{1}">
+                        <Binding Path="IntervalTimer.CurrentRound"/>
+                        <Binding Path="IntervalTimer.TotalRounds"/>
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+
+            <!-- Gyakorlat -->
+            <Frame BorderColor="#6200EE"
+                   Padding="15"
+                   CornerRadius="10"
+                   HasShadow="False">
+                <Label Text="{Binding IntervalTimer.CurrentExercise}"
+                       FontSize="18"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       LineBreakMode="WordWrap"/>
+            </Frame>
+        </VerticalStackLayout>
+
+        <!-- Vezérlő gombok -->
+        <Grid Grid.Row="2" 
+              ColumnDefinitions="*,*,*" 
+              ColumnSpacing="10"
+              Margin="0,20,0,0">
+
+            <Button Grid.Column="0"
+                    Text="▶️ Start"
+                    Command="{Binding StartTimerCommand}"
+                    IsEnabled="{Binding CanStart}"
+                    BackgroundColor="#6200EE"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="25"
+                    HeightRequest="60"/>
+
+            <Button Grid.Column="1"
+                    Text="⏸️ Szünet"
+                    Command="{Binding PauseTimerCommand}"
+                    IsEnabled="{Binding CanPause}"
+                    BackgroundColor="Orange"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="25"
+                    HeightRequest="60"/>
+
+            <Button Grid.Column="2"
+                    Text="🔄 Reset"
+                    Command="{Binding ResetTimerCommand}"
+                    IsEnabled="{Binding CanReset}"
+                    BackgroundColor="Gray"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="25"
+                    HeightRequest="60"/>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,16 @@
+{
+  "Workouts": [
+    {
+      "Id": 1,
+      "Name": "Reggeli futás",
+      "SportType": 0,
+      "DateTime": "2024-12-04T07:30:00",
+      "DurationMinutes": 45,
+      "Notes": "Kellemes tempó",
+      "ImagePath": "/path/to/image.jpg",
+      "Latitude": 47.4979,
+      "Longitude": 19.0402,
+      "IsChallenge": false
+    }
+  ]
+}

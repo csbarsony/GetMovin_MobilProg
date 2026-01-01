@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GetMovin.ViewModels"
+             xmlns:models="clr-namespace:GetMovin.Models"
+             x:Class="GetMovin.Views.ChallengePage"
+             x:DataType="viewmodels:ChallengeViewModel">
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Kihívások listája -->
+        <RefreshView Grid.Row="0"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding LoadChallengesCommand}">
+            <CollectionView ItemsSource="{Binding Challenges}"
+                            SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <StackLayout Padding="20" VerticalOptions="Center">
+                        <Label Text="🎯"
+                               FontSize="48"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Még nincs kihívás"
+                               FontSize="18"
+                               HorizontalOptions="Center"
+                               Margin="0,10,0,0"/>
+                        <Label Text="Hozz létre új kihívásokat!"
+                               FontSize="14"
+                               TextColor="Gray"
+                               HorizontalOptions="Center"
+                               Margin="0,5,0,0"/>
+                    </StackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Challenge">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Szerkeszt"
+                                               BackgroundColor="Orange"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ChallengeViewModel}}, Path=EditChallengeCommand}"
+                                               CommandParameter="{Binding .}"/>
+                                    <SwipeItem Text="Törlés"
+                                               BackgroundColor="Red"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ChallengeViewModel}}, Path=DeleteChallengeCommand}"
+                                               CommandParameter="{Binding .}"/>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Border Margin="10,5" Padding="15">
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                    <!-- Fejléc -->
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"/>
+                                        <Label Grid.Column="1"
+                                               Text="{Binding StatusText}"
+                                               FontSize="12"
+                                               TextColor="{Binding IsCompleted, Converter={StaticResource BoolToColorConverter}}"
+                                               VerticalOptions="Center"/>
+                                    </Grid>
+
+                                    <!-- Sport típus -->
+                                    <Label Grid.Row="1"
+                                           Text="{Binding SportType}"
+                                           FontSize="14"
+                                           TextColor="#6200EE"
+                                           Margin="0,5,0,0"/>
+
+                                    <!-- Részletek -->
+                                    <Label Grid.Row="2"
+                                           Text="{Binding DisplayText}"
+                                           FontSize="12"
+                                           TextColor="Gray"
+                                           Margin="0,5,0,0"/>
+
+                                    <Label Grid.Row="3"
+                                           Text="{Binding WorkSeconds, StringFormat='Munka: {0}s | Pihenő: {1}s'}"
+                                           FontSize="12"
+                                           TextColor="Gray"/>
+
+                                    <!-- Gyakorlatok -->
+                                    <Label Grid.Row="4"
+                                           Text="{Binding Exercises}"
+                                           FontSize="11"
+                                           TextColor="Gray"
+                                           LineBreakMode="WordWrap"
+                                           Margin="0,5,0,10"/>
+
+                                    <!-- Gombok -->
+                                    <Grid Grid.Row="5" ColumnDefinitions="*,*" ColumnSpacing="10">
+                                        <Button Grid.Column="0"
+                                                Text="{Binding IsAccepted, Converter={StaticResource AcceptButtonTextConverter}}"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ChallengeViewModel}}, Path=AcceptChallengeCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#03DAC6"
+                                                TextColor="Black"
+                                                IsVisible="{Binding IsCompleted, Converter={StaticResource InverseBoolConverter}}"
+                                                FontSize="12"
+                                                Margin="0,40,0,0"
+                                                Padding="5"/>
+
+                                        <Button Grid.Column="1"
+                                                Text="▶️ Kezdés"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ChallengeViewModel}}, Path=StartChallengeCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="#6200EE"
+                                                TextColor="White"
+                                                FontSize="12"
+                                                Margin="0,30,0,0"
+                                                Padding="5"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Új kihívás gomb -->
+        <Button Grid.Row="1"
+                Text="➕ Új kihívás létrehozása"
+                Command="{Binding AddChallengeCommand}"
+                BackgroundColor="#6200EE"
+                TextColor="White"
+                FontAttributes="Bold"
+                CornerRadius="25"
+                HeightRequest="50"
+                Margin="10"/>
+    </Grid>
+</ContentPage>

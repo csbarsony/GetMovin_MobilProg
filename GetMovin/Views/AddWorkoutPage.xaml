@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GetMovin.ViewModels"
+             x:Class="GetMovin.Views.AddWorkoutPage"
+             x:DataType="viewmodels:AddWorkoutViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <!-- Név -->
+            <Label Text="Edzés neve *" FontAttributes="Bold"/>
+            <Entry Placeholder="pl. Reggeli futás"
+                   Text="{Binding Name}"/>
+
+            <!-- Sport típus -->
+            <Label Text="Sport típusa *" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <Entry Text="{Binding SelectedSportType}" />
+
+            <!-- Dátum és idő -->
+            <Label Text="Dátum és idő *" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <DatePicker Date="{Binding SelectedDate}"
+                        Format="yyyy.MM.dd"/>
+            <TimePicker Time="{Binding SelectedTime}"/>
+
+            <!-- Időtartam -->
+            <Label Text="Időtartam (perc) *" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <HorizontalStackLayout Spacing="10">
+                <Stepper Value="{Binding DurationMinutes}"
+                         Minimum="5"
+                         Maximum="300"
+                         Increment="5"/>
+                <Label Text="{Binding DurationMinutes, StringFormat='{0} perc'}"
+                       VerticalOptions="Center"
+                       FontSize="16"/>
+            </HorizontalStackLayout>
+
+            <!-- Jegyzetek -->
+            <Label Text="Jegyzetek" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <Editor Placeholder="Írj jegyzeteket az edzésről..."
+                    Text="{Binding Notes}"
+                    HeightRequest="100"/>
+
+            <!-- Kamera -->
+            <Label Text="Fénykép" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <Button Text="📷 Fotó készítése"
+                    Command="{Binding TakePhotoCommand}"
+                    BackgroundColor="#03DAC6"
+                    TextColor="Black"/>
+
+            <Image Source="{Binding ImagePath}"
+                   HeightRequest="200"
+                   Aspect="AspectFill"
+                   IsVisible="{Binding ImagePath, Converter={StaticResource IsNotNullConverter}}"/>
+
+            <!-- Geolokáció -->
+            <Label Text="Helyszín" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <Button Text="📍 Helyszín rögzítése"
+                    Command="{Binding GetLocationCommand}"
+                    BackgroundColor="#03DAC6"
+                    TextColor="Black"/>
+
+            <Label Text="{Binding Latitude, StringFormat='Szélesség: {0:F6}'}"
+                   IsVisible="{Binding HasLocation}"
+                   TextColor="Gray"/>
+            <Label Text="{Binding Longitude, StringFormat='Hosszúság: {0:F6}'}"
+                   IsVisible="{Binding HasLocation}"
+                   TextColor="Gray"/>
+
+            <!-- Gombok -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,20,0,0">
+                <Button Grid.Column="0"
+                        Text="Mégse"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="Gray"
+                        TextColor="White"/>
+
+                <Button Grid.Column="1"
+                        Text="💾 Mentés"
+                        Command="{Binding SaveWorkoutCommand}"
+                        BackgroundColor="#6200EE"
+                        TextColor="White"
+                        FontAttributes="Bold"/>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,162 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GetMovin.ViewModels"
+             xmlns:models="clr-namespace:GetMovin.Models"
+             x:Class="GetMovin.Views.MainPage"
+             x:DataType="viewmodels:MainViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Keresés és szűrők -->
+        <StackLayout Grid.Row="0" Padding="10">
+            <SearchBar Placeholder="Keresés..."
+                       Text="{Binding SearchText}"
+                       SearchCommand="{Binding ApplyFiltersCommand}"/>
+
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="8" Padding="0,5">
+                    <Button Text="Mind" 
+                            Command="{Binding FilterBySportTypeCommand}"
+                            CommandParameter="{x:Null}"
+                            BackgroundColor="#6200EE"
+                            TextColor="White"
+                            CornerRadius="20"
+                            Padding="15,5"/>
+                    <Button Text="Mai" 
+                            Command="{Binding ShowTodayWorkoutsCommand}"
+                            BackgroundColor="#03DAC6"
+                            TextColor="Black"
+                            CornerRadius="20"
+                            Padding="15,5"/>
+                    <Button Text="Heti" 
+                            Command="{Binding ShowWeekWorkoutsCommand}"
+                            BackgroundColor="#03DAC6"
+                            TextColor="Black"
+                            CornerRadius="20"
+                            Padding="15,5"/>
+                </HorizontalStackLayout>
+            </ScrollView>
+        </StackLayout>
+
+        <!-- Gyors sport szűrők -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8" Padding="10,0">
+                <Button Text="🏃 Futás" 
+                        Command="{Binding FilterBySportTypeCommand}"
+                        CommandParameter="futas"
+                        CornerRadius="15"/>
+                <Button Text="🚴 Kerékpár" 
+                        Command="{Binding FilterBySportTypeCommand}"
+                        CommandParameter="kerekpar"
+                        CornerRadius="15"/>
+                <Button Text="🏊 Úszás" 
+                        Command="{Binding FilterBySportTypeCommand}"
+                        CommandParameter="uszas"
+                        CornerRadius="15"/>
+                <Button Text="💪 Gym" 
+                        Command="{Binding FilterBySportTypeCommand}"
+                        CommandParameter="gym"
+                        CornerRadius="15"/>
+                <Button Text="🧘 Jóga" 
+                        Command="{Binding FilterBySportTypeCommand}"
+                        CommandParameter="joga"
+                        CornerRadius="15"/>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Edzések listája -->
+        <RefreshView Grid.Row="2"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding LoadWorkoutsCommand}">
+            <CollectionView ItemsSource="{Binding FilteredWorkouts}"
+                            SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <StackLayout Padding="20" VerticalOptions="Center">
+                        <Label Text="📋"
+                               FontSize="48"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Még nincs edzés rögzítve"
+                               FontSize="18"
+                               HorizontalOptions="Center"
+                               Margin="0,10,0,0"/>
+                        <Label Text="Kezdj el sportolni és rögzítsd az edzéseidet!"
+                               FontSize="14"
+                               TextColor="Gray"
+                               HorizontalOptions="Center"
+                               Margin="0,5,0,0"/>
+                    </StackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Workout">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Törlés"
+                                               BackgroundColor="Red"
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}, Path=DeleteWorkoutCommand}"
+                                               CommandParameter="{Binding .}"/>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Frame Margin="10,5" Padding="15" CornerRadius="10" HasShadow="True">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}, Path=EditWorkoutCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                </Frame.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackLayout Grid.Column="0">
+                                        <Label Text="{Binding Name}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"/>
+                                        <Label Text="{Binding SportType}"
+                                               FontSize="14"
+                                               TextColor="#6200EE"/>
+                                        <Label Text="{Binding DateDisplay}"
+                                               FontSize="12"
+                                               TextColor="Gray"/>
+                                        <Label Text="{Binding DurationMinutes, StringFormat='{0} perc'}"
+                                               FontSize="12"
+                                               TextColor="Gray"/>
+                                    </StackLayout>
+
+                                    <StackLayout Grid.Column="1" VerticalOptions="Center" Spacing="5">
+                                        <Label Text="📷" 
+                                               FontSize="20"
+                                               IsVisible="{Binding ImagePath, Converter={StaticResource IsNotNullConverter}}"/>
+                                        <Label Text="📍" 
+                                               FontSize="20"
+                                               IsVisible="{Binding Latitude, Converter={StaticResource IsNotNullConverter}}"/>
+                                    </StackLayout>
+                                </Grid>
+                            </Frame>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Alsó gombok -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" Padding="10" ColumnSpacing="10">
+            <Button Grid.Column="0"
+                    Text="➕ Új edzés"
+                    Command="{Binding AddWorkoutCommand}"
+                    BackgroundColor="#6200EE"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="25"
+                    HeightRequest="50"/>
+
+            <Button Grid.Column="1"
+                    Text="🎯 Kihívások"
+                    Command="{Binding NavigateToChallengesCommand}"
+                    BackgroundColor="#03DAC6"
+                    TextColor="Black"
+                    FontAttributes="Bold"
+                    CornerRadius="25"
+                    HeightRequest="50"/>
+        </Grid>
+    </Grid>
+</ContentPage>
